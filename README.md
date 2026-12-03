@@ -1,42 +1,49 @@
 # Nomad Camera
 
-A PWA companion for receiving Nomad Sculpt's working-camera state. It does not render the sculpt or send edits.
+A small PWA companion for receiving Nomad Sculpt's working-camera state. It does not render the sculpt or send edits.
 
-## Architecture
-- GitHub Pages hosts the web interface.
-- A Node.js bridge runs on the Mac on the same Wi-Fi as Nomad Sculpt.
-- The bridge connects locally to Nomad at `ws://NOMAD_HOST:48312/`.
-- Cloudflare Quick Tunnel exposes the bridge over HTTPS/WSS for the GitHub Pages app.
-- The bridge advertises only the Nomad Link `camera` capability.
+## Simple same-Wi-Fi setup
+
+This version avoids Cloudflare Tunnel, a hosted relay, WebSocket bridge dependencies, and `npm install`.
+
+- The Mac serves the app locally over Wi-Fi.
+- The browser connects directly to Nomad Sculpt using Nomad Link.
+- The Mac/iPad running the browser and the device running Nomad Sculpt must be on the same Wi-Fi network.
+- GitHub remains the place where the project code is stored. Open the local address printed by the server rather than the GitHub Pages URL.
 
 ## Mac setup
-In the repository folder run:
+
+1. Install Node.js LTS once from https://nodejs.org/.
+2. Download or clone this repository to the Mac.
+3. Open Terminal in the repository folder and run:
+
 ```sh
-npm install
-NOMAD_HOST=192.168.1.4 npm run bridge
+npm start
 ```
-Replace the IP with the one shown by Nomad Sculpt. The bridge prints a random access token; keep it private.
 
-Install Cloudflare Tunnel (`cloudflared`) on the Mac. In a second Terminal window run:
-```sh
-cloudflared tunnel --url http://localhost:8787
-```
-Cloudflare prints a temporary `https://….trycloudflare.com` URL. Enter that URL and the bridge access token in the GitHub Pages app. The app converts the HTTPS URL to secure WSS automatically.
+4. The Terminal prints a local address such as `http://192.168.1.10:8787`.
+5. Open that address in Safari on the Mac or iPad. Keep the Terminal window running.
 
-Keep both Terminal processes running. A Quick Tunnel URL can change after restart.
+No `npm install` is needed. If macOS asks whether Node may accept incoming connections, allow it on your private network.
 
-## Nomad setup
-1. Put Nomad Sculpt in Host mode and note its local IP.
-2. Start the bridge on the Mac with that IP.
-3. Open GitHub Pages, enter the tunnel URL and bridge token, then connect.
-4. Approve the first pairing request in Nomad.
-5. Enable camera/view synchronization for the connected peer.
+## Nomad Sculpt setup
 
-The Nomad pairing token is stored in `bridge/.pair-token` and excluded from Git.
+1. On the device running Nomad Sculpt, enable Nomad Link Host mode.
+2. Note the host IP address and port shown by Nomad (default port: `48312`).
+3. On the Nomad Camera page, enter that IP and port, then tap Connect.
+4. Approve the pairing request in Nomad Sculpt.
+5. Enable the camera/view synchronization option in Nomad.
 
-## Security
-The tunnel makes the bridge reachable from the internet. A random access token is required before it opens a Nomad connection. Do not share the token or commit it. Stop the bridge and tunnel when finished.
+The pairing token is stored in the browser's local storage for that host and port.
+
+## Important
+
+- Do not open the GitHub Pages HTTPS URL for this local-only setup. Browsers block an HTTPS page from connecting to Nomad's plain `ws://` local endpoint. Use the local `http://` address printed by the Mac server.
+- Both devices must remain on the same Wi-Fi. Guest networks or router client isolation can prevent devices from communicating.
+- If Nomad runs on the same iPad as Safari, use the host IP shown by Nomad, not `localhost`.
 
 ## Current scope
-Implemented: Node.js WebSocket bridge, token-gated browser connection, Nomad pairing and ping/pong, and forwarding incoming camera messages.
-Not implemented: 3D rendering, mesh decoding, camera-layer capture/restore, automatic discovery/reconnect, or a permanent hosted relay. Cloudflare Quick Tunnel is a temporary development tunnel.
+
+Implemented: local static web server, direct Nomad Link connection, pairing, ping/pong, and receiving camera messages.
+
+Not implemented: 3D mesh rendering, mesh decoding, camera-layer capture/restore, automatic host discovery, or background syncing.
