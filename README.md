@@ -1,21 +1,28 @@
 # Nomad Camera
 
-Minimal PWA companion viewer for Nomad Sculpt with independent camera layers.
+A minimal PWA companion for receiving Nomad Sculpt's working-camera state. The current milestone is camera data synchronization only; it does not render the sculpt or send edits.
 
 ## Nomad Link connection
 
 - WebSocket transport: `ws://HOST:48312/`
-- Protocol framing: 4-byte big-endian JSON length, 4-byte big-endian binary length, UTF-8 JSON, then binary payload.
 - Protocol version: 1
-- Pairing: approve the first connection in Nomad. The returned pair token is stored in localStorage for that host and port.
-- Viewer capabilities advertised: `mesh_full`, `object_state`, `mesh_instance`.
+- Framing: 4-byte big-endian JSON length, 4-byte big-endian binary length, UTF-8 JSON, then binary payload.
+- The client advertises only the `camera` capability. This asks Nomad to expose its working-view sync toggle and send `camera` messages.
+- Approve the first pairing request in Nomad. The returned pair token is stored in localStorage for that host and port.
 
-## Important browser limitation
+## Using it
 
-A PWA served over HTTPS cannot normally open an insecure `ws://` connection because browsers block mixed content. For a hosted HTTPS PWA, use a local secure WebSocket bridge/proxy or serve the app from a trusted local origin on the same network. This app currently connects directly to Nomad's WebSocket endpoint.
+1. Put the Nomad device's local IP address into the app and connect on port 48312.
+2. Approve the pairing request in Nomad if prompted.
+3. Enable the camera/view synchronization option for this peer in Nomad.
+4. Move the working camera in Nomad. The app displays the latest `world_from_view`, pivot, FOV, projection mode, and orthographic scale when supplied.
+
+## Browser note
+
+A PWA served over HTTPS cannot normally open an insecure `ws://` connection because browsers block mixed content. A local secure WebSocket bridge/proxy or a trusted local origin may be needed depending on where the PWA is hosted.
 
 ## Current scope
 
-Implemented: socket connection, protocol v1 handshake, pairing-pending state, token reuse, frame parsing, ping/pong keepalive, and receipt of mesh/object packets.
+Implemented: protocol v1 WebSocket framing, hello/pairing, saved pair token, ping/pong, advertising the `camera` capability, and displaying incoming working-camera packets.
 
-Not yet implemented: full mesh decoding/rendering, scene transfer requests, camera rendering, automatic device discovery, and reconnect logic.
+Not implemented: 3D rendering, mesh reception/decoding, camera-layer capture/restore, automatic discovery, or reconnect logic.

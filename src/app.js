@@ -14,18 +14,18 @@ let link = null;
 
 function setStatus(state, text) {
   status.dataset.state = state;
-  status.textContent = text;
+  status.textContent = state === "connected" ? "Connected" : state === "pairing" ? "Pairing" : state === "error" ? "Error" : state === "connecting" ? "Connecting" : "Disconnected";
+  message.textContent = text || "";
 }
 function refreshCameras() {
   renderCameraLayers(list, cameras.getAll(), cameras.getActiveId(), id => {
     cameras.activate(id);
-    viewer.setCamera(cameras.getActive());
     refreshCameras();
   });
 }
 
 document.querySelector("#add-camera").addEventListener("click", () => {
-  cameras.add(viewer.captureCamera(`Camera ${cameras.getAll().length + 1}`));
+  cameras.add({ id: crypto.randomUUID(), name: `Camera ${cameras.getAll().length + 1}` });
   refreshCameras();
 });
 
@@ -38,21 +38,19 @@ connectButton.addEventListener("click", async () => {
   }
   link?.close();
   connectButton.disabled = true;
-  setStatus("connecting", "Connecting");
-  message.textContent = `Connecting to ${host}:${port}…`;
+  setStatus("connecting", `Connecting to ${host}:${port}…`);
   try {
     link = await connectToNomad({
       host, port,
       onState: (state, detail) => {
-        setStatus(state, state === "connected" ? "Connected" : state === "pairing" ? "Pairing pending" : state === "error" ? "Error" : "Disconnected");
-        message.textContent = detail || "";
+        setStatus(state, detail);
         connectButton.disabled = state === "connecting" || state === "pairing";
       },
       onMessage: packet => viewer.updateScene(packet)
     });
+    connectButton.disabled = false;
   } catch (error) {
-    setStatus("error", "Connection failed");
-    message.textContent = error.message || "Could not connect to Nomad.";
+    setStatus("error", error.message || "Could not connect to Nomad.");
     connectButton.disabled = false;
   }
 });
