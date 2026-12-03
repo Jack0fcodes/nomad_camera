@@ -13,7 +13,7 @@
 <header class="app-header"><h1>Nomad Camera</h1><span id="connection-status" data-state="disconnected" role="status" aria-live="polite">Disconnected</span></header>
 <section class="connection-panel" aria-label="Nomad connection">
 <label>Nomad IP address<input id="host" inputmode="decimal" autocomplete="off" placeholder="192.168.1.4"></label>
-<label>Port<input id="port" inputmode="numeric" value="48312"></label>
+<label>Port<input id="port" type="number" inputmode="numeric" min="1" max="65535" step="1" value="48312"></label>
 <button id="connect" type="button">Connect</button>
 <p id="connection-message" data-state="disconnected" role="status" aria-live="polite">Connect to Nomad on the same Wi-Fi, then enable camera/view sync in Nomad.</p>
 </section>
