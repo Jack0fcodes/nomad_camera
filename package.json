@@ -1,1 +1,1 @@
-{"name":"nomad-camera-bridge","version":"0.1.0","private":true,"type":"module","scripts":{"bridge":"node bridge/server.mjs"},"dependencies":{"ws":"^8.18.3"}}
+{"name":"nomad-camera","version":"0.1.0","private":true,"type":"module","scripts":{"start":"node bridge/server.mjs"}}
