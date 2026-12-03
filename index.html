@@ -1,13 +1,1 @@
-<!doctype html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#17191c"><link rel="manifest" href="./manifest.json"><link rel="stylesheet" href="./styles/app.css"><title>Nomad Camera</title></head>
-<body><main id="app">
-<header class="app-header"><h1>Nomad Camera</h1><span id="connection-status" data-state="disconnected">Disconnected</span></header>
-<section class="connection-panel" aria-label="Nomad connection">
-<label>Nomad IP address<input id="host" inputmode="decimal" autocomplete="off" placeholder="192.168.1.4" value="192.168.1.4"></label>
-<label>Port<input id="port" inputmode="numeric" value="48312"></label>
-<button id="connect" type="button">Connect</button>
-<p id="connection-message" role="status">Connect to Nomad, then enable its camera/view sync option.</p>
-</section>
-<section id="viewport" aria-label="Nomad camera data"><p class="placeholder">Waiting for Nomad camera updates</p></section>
-<section class="camera-panel"><div class="panel-heading"><h2>Camera Layers</h2><button id="add-camera" type="button">Add camera</button></div><div id="camera-list"></div></section>
-</main><script type="module" src="./src/app.js"></script></body></html>
+<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#17191c"><link rel="manifest" href="./manifest.json"><link rel="stylesheet" href="./styles/app.css"><title>Nomad Camera</title></head><body><main id="app"><header class="app-header"><h1>Nomad Camera</h1><span id="connection-status" data-state="disconnected" role="status" aria-live="polite">Disconnected</span></header><section class="connection-panel" aria-label="Nomad connection"><label>Nomad IP address<input id="host" inputmode="decimal" autocomplete="off" placeholder="192.168.1.4" value="192.168.1.4"></label><label>Port<input id="port" inputmode="numeric" value="48312"></label><button id="connect" type="button">Connect</button><p id="connection-message" data-state="disconnected" role="status" aria-live="polite">Loading connection status…</p></section><section id="viewport" aria-label="Nomad camera data"><p class="placeholder">Waiting for Nomad camera updates</p></section><section class="camera-panel"><div class="panel-heading"><h2>Camera Layers</h2><button id="add-camera" type="button">Add camera</button></div><div id="camera-list"></div></section></main><script type="module" src="./src/app.js"></script></body></html>

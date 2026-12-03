@@ -1,58 +1,7 @@
-import { createCameraStore, renderCameraLayers } from "./cameras.js";
-import { connectToNomad } from "./nomad-link.js";
-import { createSceneViewer } from "./scene.js";
-
-const status = document.querySelector("#connection-status");
-const message = document.querySelector("#connection-message");
-const hostInput = document.querySelector("#host");
-const portInput = document.querySelector("#port");
-const connectButton = document.querySelector("#connect");
-const list = document.querySelector("#camera-list");
-const viewer = createSceneViewer(document.querySelector("#viewport"));
-const cameras = createCameraStore();
-let link = null;
-
-function setStatus(state, text) {
-  status.dataset.state = state;
-  status.textContent = state === "connected" ? "Connected" : state === "pairing" ? "Pairing" : state === "error" ? "Error" : state === "connecting" ? "Connecting" : "Disconnected";
-  message.textContent = text || "";
-}
-function refreshCameras() {
-  renderCameraLayers(list, cameras.getAll(), cameras.getActiveId(), id => {
-    cameras.activate(id);
-    refreshCameras();
-  });
-}
-
-document.querySelector("#add-camera").addEventListener("click", () => {
-  cameras.add({ id: crypto.randomUUID(), name: `Camera ${cameras.getAll().length + 1}` });
-  refreshCameras();
-});
-
-connectButton.addEventListener("click", async () => {
-  const host = hostInput.value.trim();
-  const port = Number(portInput.value);
-  if (!host || !Number.isInteger(port) || port < 1 || port > 65535) {
-    message.textContent = "Enter a valid IP address and port.";
-    return;
-  }
-  link?.close();
-  connectButton.disabled = true;
-  setStatus("connecting", `Connecting to ${host}:${port}…`);
-  try {
-    link = await connectToNomad({
-      host, port,
-      onState: (state, detail) => {
-        setStatus(state, detail);
-        connectButton.disabled = state === "connecting" || state === "pairing";
-      },
-      onMessage: packet => viewer.updateScene(packet)
-    });
-    connectButton.disabled = false;
-  } catch (error) {
-    setStatus("error", error.message || "Could not connect to Nomad.");
-    connectButton.disabled = false;
-  }
-});
-
-refreshCameras();
+import{createCameraStore,renderCameraLayers}from"./cameras.js";import{connectToNomad}from"./nomad-link.js";import{createSceneViewer}from"./scene.js";
+const status=document.querySelector("#connection-status"),message=document.querySelector("#connection-message"),hostInput=document.querySelector("#host"),portInput=document.querySelector("#port"),connectButton=document.querySelector("#connect"),list=document.querySelector("#camera-list"),viewer=createSceneViewer(document.querySelector("#viewport")),cameras=createCameraStore();let link=null;
+function setStatus(state,detail){status.dataset.state=state;status.textContent=({disconnected:"Disconnected",connecting:"Connecting…",pairing:"Pairing pending",connected:"Connected",error:"Connection error"})[state]||state;message.textContent=detail||"";message.dataset.state=state;}
+function refreshCameras(){renderCameraLayers(list,cameras.getAll(),cameras.getActiveId(),id=>{cameras.activate(id);refreshCameras();});}
+document.querySelector("#add-camera").addEventListener("click",()=>{cameras.add({id:crypto.randomUUID(),name:`Camera ${cameras.getAll().length+1}`});refreshCameras();});
+connectButton.addEventListener("click",async()=>{const host=hostInput.value.trim(),port=Number(portInput.value);if(!host||!Number.isInteger(port)||port<1||port>65535){setStatus("error","Enter a valid Nomad IP address and port.");return;}link?.close();link=null;connectButton.disabled=true;setStatus("connecting",`Trying ${host}:${port}…`);try{link=await connectToNomad({host,port,onState:(state,detail)=>{setStatus(state,detail);connectButton.disabled=state==="connecting"||state==="pairing";},onMessage:packet=>viewer.updateScene(packet)});connectButton.disabled=false;}catch(error){setStatus("error",error.message||"Could not connect to Nomad.");connectButton.disabled=false;}});
+setStatus("disconnected",location.protocol==="https:"?"Ready. HTTPS hosting blocks direct ws:// connections. A local secure WebSocket bridge is needed before Nomad can connect.":"Ready. Put Nomad in Host mode, then connect using its displayed IP and port.");refreshCameras();
